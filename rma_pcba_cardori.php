@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="js/JsBarcode.all.min.js" media="print"></script>
+<script language="JavaScript">
+var gAutoPrint = true; // Tells whether to automatically call the print function
+ 
+ function printDiv(divName){
+			var printContents = document.getElementById(divName).innerHTML;
+			var originalContents = document.body.innerHTML;
+
+			document.body.innerHTML = printContents;
+
+			window.print();
+
+			document.body.innerHTML = originalContents;
+
+		}
+		
+$( document ).ready(function() {  
+	document.getElementById("myForm").submit();
+});
+
+$(document).ready(function(){
+            $('#myForm input').keydown(function(e){
+             if(e.keyCode==13){       
+
+                if($(':input:eq(' + ($(':input').index(this) + 1) + ')').attr('type')=='submit'){// check for submit button and submit form on enter press
+                 return true;
+                }
+
+                $(':input:eq(' + ($(':input').index(this) + 1) + ')').focus();
+
+               return false;
+             }
+
+            });
+        });
+</script>
+
+<style>
+		body {
+				background-position: center center !important;
+				background-repeat: no-repeat !important;
+				background-attachment: fixed;}
+		ul {
+			list-style-type: none;
+			margin: 0;
+			padding: 0;
+			overflow: hidden;
+			background-color: #333;
+		}
+
+		li {
+			float: left;
+		}
+
+		li a, .dropbtn {
+			display: inline-block;
+			color: white;
+			text-align: center;
+			padding: 14px 16px;
+			text-decoration: none;
+		}
+
+		li a:hover, .dropdown:hover .dropbtn {
+			background-color: red;
+		}
+
+		li.dropdown {
+			display: inline-block;
+		}
+
+		.dropdown-content {
+			display: none;
+			position: absolute;
+			background-color: #f9f9f9;
+			min-width: 160px;
+			box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+			z-index: 1;
+		}
+
+		.dropdown-content a {
+			color: black;
+			padding: 12px 16px;
+			text-decoration: none;
+			display: block;
+			text-align: left;
+		}
+
+			.dropdown-content a:hover {background-color: #f1f1f1}
+
+			.dropdown:hover .dropdown-content {
+			display: block;
+		}
+
+		table {
+			border-collapse: collapse;
+		}
+
+		th, td {
+			padding: 2px;
+			font-size: 80%;	
+		}
+
+		tr:nth-child(even){background-color: #f2f2f2}
+
+		th {
+			background-color: #4CAF50;
+			color: white;
+		}
+</style>	
+</head>
+<body>
+	<?php include 'header.php'; ?>
+	<br><br>
+	<form name="myForm" method="get" action="" onsubmit="return validateForm()">
+	Search Job_Number or Item_Supplier_SN : <input type="text" name="q" id="q" placeholder="Ex.: 24067-R / AYH2621"/> <input type="submit" value="Search"/><br><br>
+
+<!-- menampilkan hasil pencarian -->
+	<?php
+	if(isset($_GET['q']) && $_GET['q']){
+		include "koneksi.php";
+		
+		$q = $_GET['q'];
+		$sql = "select * from tb_pcba where job_number like '%$q%' or item_supplier_sn like '%$q%'";
+		$result = mysql_query($sql);
+		if(mysql_num_rows($result) > 0){
+			?>
+			<p align="left"><a href=""><img src="picture/print.png" width="28" height="28" border="0" onclick="printDiv('printReady')"></a>
+	<div id="printReady"></p>
+			
+			<?php
+				while($row=mysql_fetch_array($result)){
+					$code = $row['item_supplier_sn'];
+			?>
+				
+			<table border="1" width="minimum">
+				<tr>
+					<th colspan="5"  width="505px">YOMANI MAIN CHECK SHEET</th>	
+				</tr>
+				<tr>
+					<td>Job/RMA No.</td>
+					<td>: &nbsp; <u><?php echo $row['job_number'];?></u></td>
+					<td align=center>&nbsp;</td>
+					<td>Tgl</td>
+					<td>:&nbsp; <?php
+								$tgl=date('d-m-Y');
+								echo $tgl;
+								?>
+					</td>
+				</tr>
+				<tr>
+					<td>SN</td>
+					<td colspan=4>&nbsp;<center><svg id="barcode"></svg></td>
+				</tr>
+				<tr>
+					<td>ITEM ERP</td>
+					<td colspan="4">: <?php echo $row['item_erp'];?></td>
+				</tr>
+				<tr>
+					<td>DATE IN</td>
+					<td colspan="2">: <?php echo $row['date_in'];?></td>
+					<td>Rev</td>
+					<td colspan="2">: <?php echo $row['revision'];?></td>
+				</tr>
+				<tr>
+					<td>PROBLEM CODE</td>
+					<td colspan="4">: <?php echo $row['problem_code'];?></td>
+				</tr>
+				<tr>
+					<td>VISUAL CHECK 1</td>
+					<td colspan="4">:
+						<input type="checkbox" name="yes" value="yes">OK &nbsp;	
+						<input type="checkbox" name="no" value="no">NG
+					</td>
+				</tr>
+				<tr>
+					<td>VISUAL CHECK 2</td>
+					<td colspan="4">:
+						<input type="checkbox" name="yes" value="yes">OK &nbsp;	
+						<input type="checkbox" name="no" value="no">NG
+					</td>
+				</tr>
+				<tr>
+					<td>BATTERY 1</td>
+					<td colspan="4">:
+						<input type="checkbox" name="yes" value="yes">OK &nbsp;	
+						<input type="checkbox" name="no" value="no">NG
+					</td>
+				</tr>
+				<tr>
+					<td>BATTERY 2</td>
+					<td colspan="4">:
+						<input type="checkbox" name="yes" value="yes">OK &nbsp;	
+						<input type="checkbox" name="no" value="no">NG
+					</td>
+				</tr>
+				<tr>
+					<td>ML TEST 1</td>
+					<td colspan="4">:
+						<input type="checkbox" name="yes" value="yes">OK &nbsp;	
+						<input type="checkbox" name="no" value="no">NG
+					</td>
+				</tr>
+				<tr>
+					<td>ML TEST 2</td>
+					<td colspan="4">:
+						<input type="checkbox" name="yes" value="yes">OK &nbsp;	
+						<input type="checkbox" name="no" value="no">NG
+					</td>
+				</tr>
+				<tr>
+					<td>XJTAG 1</td>
+					<td colspan="4">:
+						<input type="checkbox" name="yes" value="yes">OK &nbsp;	
+						<input type="checkbox" name="no" value="no">NG
+					</td>
+				</tr>
+				<tr>
+					<td>XJTAG 2</td>
+					<td colspan="4">:
+						<input type="checkbox" name="yes" value="yes">OK &nbsp;	
+						<input type="checkbox" name="no" value="no">NG
+					</td>
+				</tr>
+			</table>
+			<table border="1" width="minimum">
+						<tr>
+							<th width="250px">DEFECT</th>
+							<th width="250px">REPAIR</th>
+						</tr>
+						<tr>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+						</tr>
+						<tr>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+						</tr>
+						<tr>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+						</tr>
+						<tr>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+						</tr>
+						<tr>
+							<td>Note:</td>
+						</tr>
+			</table>
+			<br><br>
+			<?php
+				}
+			?>
+			</table>
+			<?php
+				
+				}else{
+					echo 'Data not found!';
+					}
+		}
+	?>
+	<script language="JavaScript">
+    JsBarcode("#barcode", "<?php echo $code;?>", {
+        format: "code128",
+        lineColor: "#000",
+        width: 1,
+        height: 40,
+		fontSize: 11,
+        displayValue: true
+    });
+</script>
+</body>
+</html>
